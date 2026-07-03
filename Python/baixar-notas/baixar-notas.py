@@ -9,6 +9,7 @@ import shutil
 import zipfile
 import sys
 import time
+from datetime import datetime
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(parent_dir)
 from utils.pad_numero import pad_num
@@ -180,7 +181,9 @@ if __name__ == "__main__":
     # Criar uma lista com 12 meses
     meses = [i for i in range(1,13)]
     # Criar uma lista com anos de 2026 a 2031
-    anos = [i for i in range(2026, 2032)]
+    anos = [i for i in range(2020, datetime.now().year + 1)]
+
+    
 
     # Crie um dicionário para guardar as opções de apagar XMLs ou PDFs
     opcoes = {}
@@ -193,10 +196,11 @@ if __name__ == "__main__":
 
     # Criar um frame para guardar o navegador de diretórios e o botão
     path_frame = tk.Frame(root)
+    path_label = ttk.Label(root, text="Diretório de downloads")
+    path_label.pack(pady=5)
     path_frame.pack(fill=tk.X, padx=10)
     # Criar a variável de diretório e os elementos do widget
     path_variable = tk.StringVar(value=r"C:\Users\Conape03\Downloads")
-    path_label = ttk.Label(root, text="Destino de downloads")
     path_entry = tk.Entry(path_frame, textvariable=path_variable)
     path_entry.pack(side=tk.LEFT, padx=(0,5), fill='both', expand=True)
     browse_btn = tk.Button(path_frame, text="Navegar", command=browse_path)
@@ -205,11 +209,20 @@ if __name__ == "__main__":
     meses_label = ttk.Label(root, text="Mês competência")
     meses_label.pack(pady=5)
     combo_meses = ttk.Combobox(root, values=meses, state="readonly")
+    if datetime.now().month > 1:
+        combo_meses.current(datetime.now().month - 2)
+    else:
+        combo_meses.current(-1)
     combo_meses.pack(padx=10)
     # Criar o widget do ano
     anos_label = ttk.Label(root, text="Ano")
     anos_label.pack(pady=5)
     combo_anos = ttk.Combobox(root, values=anos, state="readonly")
+    anos_length = len(anos)
+    if datetime.now().month > 1:
+        combo_anos.current(anos_length - 1)
+    else:
+        combo_anos.current(anos_length - 2)
     combo_anos.pack(padx=10)
     # Crie dois botões para selecionar se deseja-se manter os XMLs e/ou os PDFs
     arquivos_frame = tk.Frame(root)
