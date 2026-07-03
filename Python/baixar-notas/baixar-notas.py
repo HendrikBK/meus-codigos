@@ -8,6 +8,7 @@ import csv
 import shutil
 import zipfile
 import sys
+import time
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(parent_dir)
 from utils.pad_numero import pad_num
@@ -15,6 +16,16 @@ from utils.converter_nota_pdf import converter_nota_pdf
 from utils.join_pdf import join_pdfs
 import tkinter as tk
 from tkinter import ttk, filedialog
+
+# Verifique se o download acabou
+def download_wait(extension):
+    time.sleep(3)
+    file_exists = False
+    while not file_exists:
+        files = os.listdir()
+        for file in files:
+            if file.endswith(extension):
+                file_exists = True
 
 # Baixe as notas de uma empresa e organize os arquivos em um diretório único
 def organizar_arquivos(url, nome, mes, ano, driver, **opcoes):
@@ -29,7 +40,6 @@ def organizar_arquivos(url, nome, mes, ano, driver, **opcoes):
     files = os.listdir()
     # Itere sobre todos os arquivos. Planilhas devem ser renomeadas e movidas, zips de vem ser movidos, descompactados e apagados
     for file in files:
-
         if file.endswith(".xlsx"):
             # Crie um nove nome para a planilha, usando os parêmtros fornecidos
             new_file_name = nome + " " + mes + "." + ano + ".xlsx"
@@ -38,17 +48,24 @@ def organizar_arquivos(url, nome, mes, ano, driver, **opcoes):
             # Mova a planilha
             shutil.move(new_file_name, dest_path)
         elif file.endswith(".zip"):
+            try:
             # Mova o zip
-            shutil.move(file, dest_path)
+            # shutil.move(file, dest_path)
             # Mude o diretório para a pasta de destino das notas
-            os.chdir(dest_path)
+            #os.chdir(dest_path)
             # Descompacte o zip
-            with zipfile.ZipFile(file, 'r') as zip_ref:
-                zip_ref.extractall()
-            # Apague o zip
-            os.remove(file)
-            # Retorne ao diretório principal
-            os.chdir('../..')
+                with zipfile.ZipFile(file, 'r') as zip_ref:
+                    zip_ref.extractall()
+                # Apague o zip
+                os.remove(file)
+                # Retorne ao diretório principal
+                #os.chdir('../..')
+            except:
+                print("Erro")
+    files = os.listdir()
+    for file in files:
+        if file.endswith(".xml"):
+            shutil.move(file, dest_path)
     # Mude o diretório para a pasta de destino das notas
     os.chdir(dest_path)
     # Liste os arquivos na pasta
@@ -85,6 +102,7 @@ def baixar_notas(url, driver):
             EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_ExcelLinkBtn"))
         )
         download_btn.click()
+        download_wait(".xlsx")
         # Clique no botão de download para gerar o modal
         driver.find_element(By.CSS_SELECTOR, ".btn.btn-success.float-right.margin-top").click()
         # Procure e clique no botão de download que apareceu no modal, para baixar os xmls
@@ -92,6 +110,7 @@ def baixar_notas(url, driver):
             EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_DownloadXml_btnDownloadSelected"))
         )
         download_btn.click()
+        download_wait(".zip")
         # Procure e clique no botão de fechar o modal
         close_btn = download_btn = WebDriverWait(driver, 300).until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, ".close"))
@@ -112,24 +131,6 @@ if __name__ == "__main__":
         next(f)
         reader = csv.reader(f, delimiter=';')
         empresas = {row[0]: row[1] for row in reader}
-    
-    print(empresas)
-    
-    """empresas = {
-        "AGM": "31052550000269",
-        "AAM": "32071287000137",
-        "BMM": "38138373000104",
-        "MHR": "12281561000195",
-        "EFP": "52449407000102",
-        "ERO": "43290340000107",
-        "DR": "49938005000159",
-        "Gasparetto": "50116836000124",
-        "VCA": "36277100000107",
-        "VPF": "36311404000143",
-        "Cleidy": "59117186000106",
-        "Frz": "63786592000139",
-        "Walter Lenz": "46261630097"
-    }"""
 
     # Definir uma função para obter os dados fornecidos e baixas as notas
     def main_script():
@@ -158,7 +159,6 @@ if __name__ == "__main__":
                 documento = pad_num(documento, 14)
             elif len(str(documento)) < 11:
                 documento = pad_num(documento, 11)
-            print(documento)
             if baixar_notas:
                 # Mudar o diretório para o escolhido
                 os.chdir(path)
@@ -166,6 +166,8 @@ if __name__ == "__main__":
                 url = "https://cofre.sieg.com/lista-xml?cnpjdes=" + documento + "&year=" + ano + "&month=" + mes + "&ordertype=4"
                 # Executar a função para baixar e organizar arquivos
                 organizar_arquivos(url, nome, mes, ano, driver, **opcoes)
+            opcoes["XMLS"] = apagar_xmls_var.get()
+            opcoes["PDFS"] = apagar_pdfs_var.get()
         
     # Navegar entre diretórios para escolher o desejado
     def browse_path():
@@ -218,8 +220,6 @@ if __name__ == "__main__":
     apagar_pdfs.pack(side=tk.LEFT)
     apagar_xmls.pack(side=tk.RIGHT)
     arquivos_frame.pack(fill=tk.X, padx=10)
-    opcoes["XMLS"] = apagar_xmls_var.get()
-    opcoes["PDFS"] = apagar_pdfs_var.get()
 
     
     # Criar checkboxes para item item das empresas

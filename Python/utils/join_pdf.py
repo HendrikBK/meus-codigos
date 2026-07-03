@@ -16,4 +16,8 @@ def join_pdfs(nome):
 
     merger.write(nome + ".pdf")
     merger.close()
-    
+
+if __name__ == '__main__':
+    dir = "C:\\Users\\Conape03\\Downloads"
+    os.chdir(dir)
+    join_pdfs("Serviços")

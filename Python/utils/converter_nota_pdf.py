@@ -28,6 +28,8 @@ def converter_nfse_pdf(xml_file):
     danfe.output(filename)
 
 if __name__ == '__main__':
+    dir = "C:\\Users\\Conape03\\Downloads"
+    os.chdir(dir)
     files = os.listdir(os.getcwd())
     for file in files:
         if file.endswith(".xml"):
