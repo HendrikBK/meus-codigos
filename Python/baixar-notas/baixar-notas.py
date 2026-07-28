@@ -108,15 +108,15 @@ def baixar_notas(url, driver):
         driver.find_element(By.CSS_SELECTOR, ".btn.btn-success.float-right.margin-top").click()
         # Procure e clique no botão de download que apareceu no modal, para baixar os xmls
         download_btn = WebDriverWait(driver, 300).until(
-            EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_DownloadXml_btnDownloadSelected"))
+            EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_DownloadXml_btnDownloadSelected"))
         )
         download_btn.click()
         download_wait(".zip")
         # Procure e clique no botão de fechar o modal
-        close_btn = download_btn = WebDriverWait(driver, 300).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".close"))
-        )
-        close_btn.click()
+        #close_btn = download_btn = WebDriverWait(driver, 300).until(
+        #    EC.element_to_be_clickable((By.CSS_SELECTOR, ".close"))
+        #)
+        #close_btn.click()
     # Caso não seja possível abrir o site, retorne um erro
     except Exception as e:
         print(f"Error: {e}")
