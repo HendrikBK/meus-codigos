@@ -196,4 +196,5 @@ if __name__ == "__main__":
         ano = i.get("Ano referência")
         valor = i.get("Valor ICMS")
         empresa = i.get("Empresa")
-        gerar_guia_icms(desc, ie, dia, mes, ano, valor, empresa)
+        if valor == valor:
+            gerar_guia_icms(desc, ie, dia, mes, ano, valor, empresa)
