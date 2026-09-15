@@ -13,7 +13,7 @@ from datetime import datetime
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(parent_dir)
 from utils.pad_numero import pad_num
-from utils.converter_nota_pdf import converter_nota_pdf
+from utils.converter_nota_pdf import converter_nfe_pdf
 from utils.join_pdf import join_pdfs
 import tkinter as tk
 from tkinter import ttk, filedialog
@@ -21,8 +21,10 @@ from tkinter import ttk, filedialog
 # Verifique se o download acabou
 def download_wait(extension):
     time.sleep(3)
+    duration = 10
+    start_time = time.monotonic()
     file_exists = False
-    while not file_exists:
+    while not file_exists or time.monotonic() - start_time < duration:
         files = os.listdir()
         for file in files:
             if file.endswith(extension):
@@ -40,83 +42,95 @@ def organizar_arquivos(url, nome, mes, ano, driver, **opcoes):
     # Liste os arquivos na pasta downloads
     files = os.listdir()
     # Itere sobre todos os arquivos. Planilhas devem ser renomeadas e movidas, zips de vem ser movidos, descompactados e apagados
-    for file in files:
-        if file.endswith(".xlsx"):
-            # Crie um nove nome para a planilha, usando os parêmtros fornecidos
-            new_file_name = nome + " " + mes + "." + ano + ".xlsx"
-            # Renomeie a planilha
-            os.rename(file, new_file_name)
-            # Mova a planilha
-            shutil.move(new_file_name, dest_path)
-        elif file.endswith(".zip"):
-            try:
-            # Mova o zip
-            # shutil.move(file, dest_path)
-            # Mude o diretório para a pasta de destino das notas
-            #os.chdir(dest_path)
-            # Descompacte o zip
-                with zipfile.ZipFile(file, 'r') as zip_ref:
-                    zip_ref.extractall()
-                # Apague o zip
-                os.remove(file)
-                # Retorne ao diretório principal
-                #os.chdir('../..')
-            except:
-                print("Erro")
-    files = os.listdir()
-    for file in files:
-        if file.endswith(".xml"):
-            shutil.move(file, dest_path)
-    # Mude o diretório para a pasta de destino das notas
-    os.chdir(dest_path)
-    # Liste os arquivos na pasta
-    xml_files = os.listdir()
-    # Itere sobre todos os arquivos
-    for xml_file in xml_files:
-        # Caso o arquivo seja um xml, converta para pdf e apague o xml
-        if xml_file.endswith(".xml"):
-            if opcoes["PDFS"]:
-                converter_nota_pdf(xml_file)
-            if not opcoes["XMLS"]:
-                os.remove(xml_file)
-    # Crie um pdf com os demais pdfs
-    if opcoes["PDFS"] and len(xml_files) > 0:
-        join_pdfs(nome + " " + mes + "." + ano)
+    #Erro na Página
+    if len(files) > 1:
+        for file in files:
+            if file.endswith(".xlsx"):
+                # Crie um nove nome para a planilha, usando os parêmtros fornecidos
+                new_file_name = nome + " " + mes + "." + ano + ".xlsx"
+                # Renomeie a planilha
+                os.rename(file, new_file_name)
+                # Mova a planilha
+                shutil.move(new_file_name, dest_path)
+            elif file.endswith(".zip"):
+                try:
+                # Mova o zip
+                # shutil.move(file, dest_path)
+                # Mude o diretório para a pasta de destino das notas
+                #os.chdir(dest_path)
+                # Descompacte o zip
+                    with zipfile.ZipFile(file, 'r') as zip_ref:
+                        zip_ref.extractall()
+                    # Apague o zip
+                    os.remove(file)
+                    # Retorne ao diretório principal
+                    #os.chdir('../..')
+                except:
+                    print("Erro")
+        files = os.listdir()
+        for file in files:
+            if file.endswith(".xml"):
+                shutil.move(file, dest_path)
+        # Mude o diretório para a pasta de destino das notas
+        os.chdir(dest_path)
+        # Liste os arquivos na pasta
+        xml_files = os.listdir()
+        # Itere sobre todos os arquivos
+        for xml_file in xml_files:
+            # Caso o arquivo seja um xml, converta para pdf e apague o xml
+            if xml_file.endswith(".xml"):
+                if opcoes["PDFS"]:
+                    converter_nfe_pdf(xml_file)
+                if not opcoes["XMLS"]:
+                    os.remove(xml_file)
+        # Crie um pdf com os demais pdfs
+        if opcoes["PDFS"] and len(xml_files) > 0:
+            join_pdfs(nome + " " + mes + "." + ano)
 
 # Função para baixar notas 
 def baixar_notas(url, driver):
+    #dataTables_empty
     # Force o navegador a acessar outra página para evitar erros com o SIEG
     driver.get("https://www.google.com")
     # Navegue até a página do SIEG
     driver.get(url)
+    WebDriverWait(driver, 300).until(EC.presence_of_element_located((By.ID, "MainContent_cphMainContent_ListXmlFile_ExcelLinkBtn")))
+    if len(driver.find_elements(By.CSS_SELECTOR, ".file")) == 0:
+        files_exist = False
+        print("Não há arquivos")
+    else:
+        print(len(driver.find_elements(By.CSS_SELECTOR, ".file")))
+        files_exist = True
+        print("Há arquivos")
     # Tente acessar o site do SIEG
     try:
-        # Tente localizar o elemento para selecionar todas as notas
-        checkbox = WebDriverWait(driver, 300).until(
-            EC.presence_of_element_located((By.ID, "lblSelectAll"))
-        )
-        # Caso o checkbox não esteja selecionado, selecione
-        if not checkbox.is_selected():
-            checkbox.click()
-        # Busque e clique o botão de download de planilha do Excel
-        download_btn = WebDriverWait(driver, 300).until(
-            EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_ExcelLinkBtn"))
-        )
-        download_btn.click()
-        download_wait(".xlsx")
-        # Clique no botão de download para gerar o modal
-        driver.find_element(By.CSS_SELECTOR, ".btn.btn-success.float-right.margin-top").click()
-        # Procure e clique no botão de download que apareceu no modal, para baixar os xmls
-        download_btn = WebDriverWait(driver, 300).until(
-            EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_DownloadXml_btnDownloadSelected"))
-        )
-        download_btn.click()
-        download_wait(".zip")
-        # Procure e clique no botão de fechar o modal
-        #close_btn = download_btn = WebDriverWait(driver, 300).until(
-        #    EC.element_to_be_clickable((By.CSS_SELECTOR, ".close"))
-        #)
-        #close_btn.click()
+        if files_exist:
+            # Tente localizar o elemento para selecionar todas as notas
+            checkbox = WebDriverWait(driver, 300).until(
+                EC.presence_of_element_located((By.ID, "lblSelectAll"))
+            )
+            # Caso o checkbox não esteja selecionado, selecione
+            if not checkbox.is_selected():
+                checkbox.click()
+                # Busque e clique o botão de download de planilha do Excel
+            download_btn = WebDriverWait(driver, 300).until(
+                EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_ExcelLinkBtn"))
+            )
+            download_btn.click()
+            download_wait(".xlsx")
+            # Clique no botão de download para gerar o modal
+            driver.find_element(By.CSS_SELECTOR, ".btn.btn-success.float-right.margin-top").click()
+            # Procure e clique no botão de download que apareceu no modal, para baixar os xmls
+            download_btn = WebDriverWait(driver, 300).until(
+                EC.element_to_be_clickable((By.ID, "MainContent_cphMainContent_ListXmlFile_DownloadXml_btnDownloadSelected"))
+            )
+            download_btn.click()
+            download_wait(".zip")
+            # Procure e clique no botão de fechar o modal
+            #close_btn = download_btn = WebDriverWait(driver, 300).until(
+            #    EC.element_to_be_clickable((By.CSS_SELECTOR, ".close"))
+            #)
+            #close_btn.click()
     # Caso não seja possível abrir o site, retorne um erro
     except Exception as e:
         print(f"Error: {e}")

@@ -110,6 +110,16 @@ def listar_notas(file, **kwargs):
         data = data_objeto.strftime("%d/%m/%Y")
         dados.append(data)
 
+    # Buscar o tipo da nota operação
+    if opcoes.get("tipo").get():
+        tipo = root.find(".//mod").text
+        if tipo == "55":
+            dados.append("NFe")
+        elif tipo == "65":
+            dados.append("NFCe")
+        else:
+            dados.append("OUTRA")
+
     # Buscar a natureza da operação
     if opcoes.get("natOp").get():
         natOp = root.find(".//natOp").text
@@ -176,6 +186,14 @@ def listar_notas(file, **kwargs):
         else:
             valor= ""
         dados.append(valor)
+
+        # Busca o tipo do pagamento
+        if opcoes.get("tPag").get():
+            if root.find(".//tPag") is not None:
+                valor = root.find(".//tPag").text
+            else:
+                valor = ""
+            dados.append(valor)
 
     # Verifica se a opção "produtos" foi selecionada, caso sim, busca os campos selecionados
     if opcoes.get("produtos").get():
@@ -247,11 +265,12 @@ if __name__ == "__main__":
     root.title("Campos desejados:")
 
     # Define os campos possíveis, usando o nome dos nódulos dos arquivos XML
-    campos = ["data", "natOp", "infComp", "numero", "valor", "refNFe", "emit", "doc_emit", "dest", "doc_dest"]
+    campos = ["data", "tipo", "natOp", "infComp", "numero", "valor", "refNFe", "emit", "doc_emit", "dest", "doc_dest", "tPag"]
 
     # Defina como este campos aparecem na planilha e no widget
     campos_verbose = {
         "data": "Data",
+        "tipo": "Tipo",
         "natOp": "Natureza da Operação",
         "infComp": "Inf. Comp.",
         "numero": "Número",
@@ -266,7 +285,8 @@ if __name__ == "__main__":
         "NCM": "NCM",
         "qCom": "Quantidade",
         "vUnCom": "Valor unitário",
-        "vProd": "Valor do produto"
+        "vProd": "Valor do produto",
+        "tPag": "Tipo de Pagamento",
     }
 
     # Dados produtos

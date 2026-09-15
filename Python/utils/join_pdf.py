@@ -20,4 +20,4 @@ def join_pdfs(nome):
 if __name__ == '__main__':
     dir = "C:\\Users\\Conape03\\Downloads"
     os.chdir(dir)
-    join_pdfs("Serviços")
+    join_pdfs("Notas")
