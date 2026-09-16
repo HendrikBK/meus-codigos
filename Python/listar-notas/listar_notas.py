@@ -9,6 +9,27 @@ import tkinter as tk
 import pyexcel
 from datetime import datetime
 
+def verificar_tipo_nota(file):
+    tree = Xet.parse(file)
+    root = tree.getroot()
+
+    for elem in tree.iter():
+        tag_elements = elem.tag.split("}")
+        
+        # Remover namespaces e atributos
+        elem.tag = tag_elements[1]
+        elem.attrib.clear()
+
+    if root.tag == "nfeProc":
+        print("NFe")
+        return "NFe"
+    elif root.tag == "NFSe":
+        print("NFSe")
+        return "NFSe"
+    else:
+        print("OTHER")
+        return "OTHER"
+
 # Crie um classe para gerar o widget das opções
 class Checkbox:
 
@@ -79,7 +100,7 @@ class Checkbox:
         return self.opcoes
         
 
-def listar_notas(file, **kwargs):
+def listar_nfe(file, **kwargs):
 
     opcoes = kwargs
 
@@ -320,7 +341,8 @@ if __name__ == "__main__":
         # Chame a função principal para cada arquivo XML da pasta
         for filename in files:
             if filename.endswith(".xml"):
-                listar_notas(filename, **opcoes)
+                if verificar_tipo_nota(filename) == "NFe":
+                    listar_nfe(filename, **opcoes)
         
         sheet = pyexcel.get_sheet(file_name="planilha.csv", delimiter=";")
         # Também salve a planilha CSV como XLSX 
