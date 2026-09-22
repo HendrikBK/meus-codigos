@@ -1,3 +1,5 @@
+# Importar bibliotecas necessárias
+from xml.etree import ElementTree as Xet
 from brazilfiscalreport.danfe import Danfe
 from brazilfiscalreport.danfse import Danfse
 import sys
@@ -32,6 +34,24 @@ def converter_nfse_pdf(xml_file):
     danfe = Danfse(xml=content)
     danfe.output(filename)
 
+def verificar_tipo_nota(file):
+    tree = Xet.parse(file)
+    root = tree.getroot()
+
+    for elem in tree.iter():
+        tag_elements = elem.tag.split("}")
+        
+        # Remover namespaces e atributos
+        elem.tag = tag_elements[1]
+        elem.attrib.clear()
+
+    if root.tag == "nfeProc":
+        return "NFe"
+    elif root.tag == "NFSe":
+        return "NFSe"
+    else:
+        return "OTHER"
+
 if __name__ == '__main__':
     #dir = "C:\\Users\\Conape03\\Downloads"
     dir = "C:\\Users\\Conape03\\Downloads"
@@ -39,4 +59,7 @@ if __name__ == '__main__':
     files = os.listdir(os.getcwd())
     for file in files:
         if file.endswith(".xml"):
-            converter_nfse_pdf(file)
+            if verificar_tipo_nota(file) == "NFe":
+                converter_nfe_pdf(file)
+            elif verificar_tipo_nota(file) == "NFSe":
+                converter_nfse_pdf(file)

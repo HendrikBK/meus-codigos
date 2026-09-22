@@ -268,7 +268,7 @@ def listar_nfe(file, **kwargs):
         linhas.append(dados)
 
     # Escrever os dados em uma nova linha da planilha
-    with open("planilha.csv", mode='a', newline='', encoding='utf-8') as file:
+    with open("planilha-nfe.csv", mode='a', newline='', encoding='utf-8') as file:
         writer = csv.writer(file, delimiter=';')
         for linha in linhas:
             writer.writerow(linha)
@@ -330,7 +330,7 @@ if __name__ == "__main__":
                 cabecalho.append(campos_verbose.get(key))
         
         # Abra a planilha e escreva o cabeçalho na primeira linha
-        with open("planilha.csv", mode='w', newline='', encoding='utf-8') as file:
+        with open("planilha-nfe.csv", mode='w', newline='', encoding='utf-8') as file:
             writer = csv.writer(file, delimiter=';')
             writer.writerow(cabecalho)
             pass
@@ -344,9 +344,9 @@ if __name__ == "__main__":
                 if verificar_tipo_nota(filename) == "NFe":
                     listar_nfe(filename, **opcoes)
         
-        sheet = pyexcel.get_sheet(file_name="planilha.csv", delimiter=";")
+        sheet = pyexcel.get_sheet(file_name="planilha-nfe.csv", delimiter=";")
         # Também salve a planilha CSV como XLSX 
-        sheet.save_as("planilha.xlsx")
+        sheet.save_as("planilha-nfe.xlsx")
         # Termine o processo da interface de seleção de campos
         root.destroy()
 
