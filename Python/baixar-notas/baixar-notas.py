@@ -3,6 +3,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.firefox.options import Options
 import os
 import csv
 import shutil
@@ -21,9 +22,10 @@ from tkinter import ttk, filedialog
 # Verifique se o download acabou
 def download_wait(extension):
     time.sleep(3)
-    duration = 10
+    duration = 15
     start_time = time.monotonic()
     file_exists = False
+    
     while not file_exists or time.monotonic() - start_time < duration:
         files = os.listdir()
         for file in files:
@@ -46,6 +48,7 @@ def organizar_arquivos(url, nome, mes, ano, driver, **opcoes):
     if len(files) > 1:
         for file in files:
             if file.endswith(".xlsx"):
+                print("Há arquivo xlsx")
                 # Crie um nove nome para a planilha, usando os parêmtros fornecidos
                 new_file_name = nome + " " + mes + "." + ano + ".xlsx"
                 # Renomeie a planilha
@@ -164,6 +167,10 @@ if __name__ == "__main__":
         root.destroy()
         # Iniciar o driver
         driver = webdriver.Firefox()
+        options = Options()
+        options.page_load_strategy = 'eager'
+        driver = webdriver.Firefox(options=options)
+        driver.set_page_load_timeout(30)
         # Obter um url e rodas a função de organizar arquivos para cada item do dicionário
         for item in empresas_selecionadas:
             nome = item["nome"]
