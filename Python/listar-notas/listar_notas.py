@@ -20,7 +20,7 @@ def verificar_tipo_nota(file):
         elem.tag = tag_elements[1]
         elem.attrib.clear()
 
-    if root.tag == "nfeProc":
+    if root.tag == "nfeProc" or root.tag == "NFe":
         print("NFe")
         return "NFe"
     elif root.tag == "NFSe":
@@ -208,6 +208,11 @@ def listar_nfe(file, **kwargs):
             valor= ""
         dados.append(valor)
 
+        # Busca a chave da nota
+        if opcoes.get("chave").get():
+            valor = "'" + file.replace(".xml", "")
+            dados.append(valor)
+
         # Busca o tipo do pagamento
         if opcoes.get("tPag").get():
             if root.find(".//tPag") is not None:
@@ -219,7 +224,7 @@ def listar_nfe(file, **kwargs):
     # Verifica se a opção "produtos" foi selecionada, caso sim, busca os campos selecionados
     if opcoes.get("produtos").get():
         # Cria uma lista com todos os produtos da nota
-        itens = root.findall(".//det/prod")
+        itens = root.findall(".//det")
 
         # Itera todos os produtos achados
         for i in itens:
@@ -229,32 +234,46 @@ def listar_nfe(file, **kwargs):
 
             # Busca a descrição do produto
             if opcoes.get("xProd").get():
-                valor = i.find("./xProd").text
+                valor = i.find("prod/xProd").text
                 produtos.append(valor)
 
             # Busca o CFOP do produto
             if opcoes.get("CFOP").get():
-                valor = i.find("./CFOP").text
+                valor = i.find("./prod/CFOP").text
                 produtos.append(valor)
 
             # Busca o NCM do produto
             if opcoes.get("NCM").get():
-                valor = i.find("./NCM").text
+                valor = i.find("./prod/NCM").text
+                produtos.append(valor)
+
+            # Busca o NCM do produto
+            if opcoes.get("CST").get():
+                valor = i.find(".//orig").text + i.find(".//CST").text
                 produtos.append(valor)
 
             # Busca a quantidade do produto
             if opcoes.get("qCom").get():
-                valor = i.find("./qCom").text
+                valor = i.find("./prod/qCom").text
                 produtos.append(valor)
                 
             # Busca o valor unitário do produto
             if opcoes.get("vUnCom").get():
-                valor = i.find("./vUnCom").text
+                valor = i.find("./prod/vUnCom").text
+                produtos.append(valor)
+                
+            # Busca o valor unitário do produto
+            if opcoes.get("pICMS").get():
+                if i.find("./imposto/ICMS//pICMS") is not None:
+                    valor = i.find("./imposto/ICMS//pICMS").text
+                else:
+                    print(numero)
+                    valor = ""
                 produtos.append(valor)
 
             # Busca o valor do produto
             if opcoes.get("vProd").get():
-                valor = i.find("./vProd").text
+                valor = i.find("./prod/vProd").text
                 produtos.append(valor)
 
             # Cria uma lista com os dados da nota e do produto
@@ -286,7 +305,7 @@ if __name__ == "__main__":
     root.title("Campos desejados:")
 
     # Define os campos possíveis, usando o nome dos nódulos dos arquivos XML
-    campos = ["data", "tipo", "natOp", "infComp", "numero", "valor", "refNFe", "emit", "doc_emit", "dest", "doc_dest", "tPag"]
+    campos = ["data", "tipo", "natOp", "infComp", "numero", "valor", "refNFe", "emit", "doc_emit", "dest", "doc_dest", "chave", "tPag"]
 
     # Defina como este campos aparecem na planilha e no widget
     campos_verbose = {
@@ -301,18 +320,21 @@ if __name__ == "__main__":
         "doc_emit": "Documento emitente",
         "dest": "Destinário",
         "doc_dest": "Documento destinatário",
+        "chave": "Chave da nota",
+        "tPag": "Tipo de Pagamento",
         "xProd": "Descrição do produto",
         "CFOP": "CFOP",
         "NCM": "NCM",
+        "CST": "CST",
         "qCom": "Quantidade",
         "vUnCom": "Valor unitário",
-        "vProd": "Valor do produto",
-        "tPag": "Tipo de Pagamento",
+        "pICMS": "Alíquota ICMS",
+        "vProd": "Valor do produto"
     }
 
     # Dados produtos
     # Os produtos estão em uma lista distinta das opções gerais para melhor gerar o código de criação das checkboxes do widget
-    produtos = ["xProd", "CFOP", "NCM", "qCom", "vUnCom", "vProd"]
+    produtos = ["xProd", "CFOP", "NCM", "CST", "qCom", "vUnCom", "pICMS", "vProd"]
 
     # Defina uma função para chamar a função principal para cada arquivo XML
     def escrever_planilha():

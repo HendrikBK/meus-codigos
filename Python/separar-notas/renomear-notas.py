@@ -62,6 +62,7 @@ def renomear_nfse(file):
     nome_arquivo = "NFSe " + numero + " " + nome + " " + data + ".xml"
     
     shutil.copy(file, nome_arquivo)
+    os.remove(file)
 
 def renomear_nfe(file):
     tree = Xet.parse(file)
@@ -110,20 +111,18 @@ def excluir_nota(file):
     with open(path_file, mode="r", newline="") as f:
         numbers_list = f.read().splitlines()
 
-    print(numbers_list)
-
     file_number = ""
 
     if len(file.split(" ")) > 1:
         file_number = file.split(" ")[1]
         print(file_number)
 
-    if not file_number in numbers_list:
+    if file_number in numbers_list:
         os.remove(file)
         
 
 if __name__ == "__main__":
-    dir = "C:\\Users\\Conape03\\Documents\\Nova pasta"
+    dir = "C:\\Users\\Conape03\\Downloads"
     os.chdir(dir)
 
     files = os.listdir(os.getcwd())

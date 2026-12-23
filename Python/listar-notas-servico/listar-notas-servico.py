@@ -48,12 +48,16 @@ def nota(file):
     numero = root.find(".//infNFSe/nNFSe").text
     descricao = root.find(".//xDescServ").text
     valor = root.find(".//vServ").text
+    if root.find(".//vRetIRRF") is not None:
+        irrf = root.find(".//vRetIRRF").text
+    else:
+        irrf = 0
     if root.find(".//vISSQN") is not None:
         iss = root.find(".//vISSQN").text
     else:
         iss = 0
 
-    dados = [data, numero, descricao, valor, iss]
+    dados = [data, numero, descricao, valor, iss, irrf]
 
     with open("planilha-nfse.csv", mode='a', newline='') as file:
         writer = csv.writer(file, delimiter=';')
@@ -62,10 +66,10 @@ def nota(file):
 
 
 if __name__ == "__main__":
-    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), '../listar-notas/XMLS')
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), '../listar-notas-servico/XMLS')
     os.chdir(path)
     files = os.listdir(path)
-    cabecalho = ["Data", "Número", "Descrição", "Valor", "ISS"]
+    cabecalho = ["Data", "Número", "Descrição", "Valor", "ISS", "IRRF"]
     with open("planilha-nfse.csv", mode='w', newline='') as file:
         writer = csv.writer(file, delimiter=';')
         writer.writerow(cabecalho)

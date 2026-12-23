@@ -23,10 +23,9 @@ def analisar_ncm_arquivo(file, ncm):
     # Obter os produtos da nota
     itens = root.findall(".//{*}det/{*}prod")
 
-    print(str(ncm))
-
     for item in itens:
-        if str(item.find("{*}NCM").text) == str(ncm):
+        print(str(item.find("{*}CFOP").text))
+        if str(item.find("{*}CFOP").text) == str(ncm):
             return True
 
 def separar_notas(dir, ncm):
@@ -53,10 +52,10 @@ if __name__ == "__main__":
         separar_notas(dir, ncm)
         if str(ncm) in os.listdir(os.getcwd()):
             os.chdir(str(ncm))
-            files = os.listdir(os.getcwd())
+            """files = os.listdir(os.getcwd())
             for f in files:
                 converter_nfe_pdf(f)
-            join_pdfs("Notas -- " + str(ncm))
+            join_pdfs("Notas -- " + str(ncm))"""
 
     # Navegar entre diretórios para escolher o desejado
     def browse_path():
@@ -68,14 +67,14 @@ if __name__ == "__main__":
 
     os.chdir(os.path.dirname(__file__))
 
-    with open("ncm.csv", mode='r', newline='', encoding='utf-8') as f:
+    with open("cfop.csv", mode='r', newline='', encoding='utf-8') as f:
         next(f)
         reader = csv.reader(f, delimiter=';')
         ncms = [row[0] for row in reader]
 
     # Cria um widget para mostrar o NCM desejado
     root = tk.Tk()
-    root.title("NCM")
+    root.title("CFOP")
     # Permitir o redimensionamento do widget
     root.resizable(True, True)
 
