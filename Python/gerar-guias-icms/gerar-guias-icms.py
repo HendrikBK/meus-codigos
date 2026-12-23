@@ -60,7 +60,7 @@ def gerar_guia_icms(desc, ie, dia, mes, ano, valor, empresa):
         ano_str = str(ano)
 
     # Crie uma string com a data do pagamento
-    data_pagamento = dia_str + "/" + mes_pagamento + "/" + ano_str
+    data_pagamento = str(dia_str) + "/" + str(mes_pagamento) + "/" + str(ano_str)
 
     # Inicie o driver
     driver = webdriver.Firefox()
