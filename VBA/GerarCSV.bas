@@ -1,26 +1,21 @@
 Attribute VB_Name = "GerarCSV"
 Sub GerarCSV()
 
-    If Dir(Range("G3").Value, vbDirectory) <> Empty Then
+    If Dir(Range("E3").Value, vbDirectory) <> Empty Then
     
-        Open Range("G3").Value & "\livro-caixa.csv" For Output As 1
+        Dim sheet_name As String
+        
+        sheet_name = "\" & ActiveSheet.Name & ".csv"
+    
+        Open Range("E3").Value & sheet_name For Output As 1
         
         Dim dia As String
         Dim mes As String
         Dim ano As String
-               
-        If Len(Range("F2").Value) = 1 Then
-            mes = "0" & Range("F2").Value
-        Else
-            mes = Range("F2")
-        End If
-            
-        If Len(Range("F3").Value) = 1 Then
-            ano = "0" & Range("F3").Value
-        Else
-            ano = Range("F3").Value
-        End If
+                     
+        mes = PadString.PadString(Range("D2").Value, 2, "0", "left")
         
+        ano = Range("D3").Value
         
         Dim date_concat As String
         
@@ -29,12 +24,17 @@ Sub GerarCSV()
         Range("A6").Select
         
         Do While ActiveCell.Value <> ""
-            If Len(ActiveCell.Value) = 1 Then
-                dia = "0" & ActiveCell.Value
+            dia = PadString.PadString(ActiveCell.Value, 2, "0", "left")
+            Dim cod_dedutivel As String
+            If Cells(ActiveCell.Row, 2) = "SIM" Or Cells(ActiveCell.Row, 2) = "" Then
+                cod_dedutivel = "P10"
             Else
-                dia = ActiveCell.Value
+                cod_dedutivel = "P11"
             End If
-            Print #1, dia & date_concat & ";" & Cells(ActiveCell.Row, 2).Value & ";" & Cells(ActiveCell.Row, 3).Value & ";" & Cells(ActiveCell.Row, 4).Value
+            Dim codigo As String
+            codigo = cod_dedutivel & ".01.000" & Left(Cells(ActiveCell.Row, 3).Value, 2)
+            
+            Print #1, dia & date_concat & ";" & codigo & ";" & Cells(ActiveCell.Row, 4).Value & ";" & Cells(ActiveCell.Row, 5).Value
             Cells(ActiveCell.Row + 1, ActiveCell.Column).Select
         Loop
         
@@ -42,7 +42,7 @@ Sub GerarCSV()
     
         Close 1
     Else
-        MsgBox "Diretório " & Range("G3").Value & " da célula K9 não existe ou é inválido!"
+        MsgBox "Diretório " & Range("H3").Value & " não existe ou é inválido!"
         End
     End If
 
