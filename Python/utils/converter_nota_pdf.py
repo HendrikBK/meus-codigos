@@ -15,7 +15,6 @@ def converter_nfe_pdf(xml_file):
     filename = xml_file.replace('xml', 'pdf')
 
     limpar_arquivo(xml_file)
-
     with open(xml_file, 'r', encoding='utf-8', errors='replace') as file:
         content = file.read()
 
@@ -47,19 +46,26 @@ def verificar_tipo_nota(file):
 
     if root.tag == "nfeProc":
         return "NFe"
-    elif root.tag == "NFSe":
+    elif root.tag == "NFSe" or root.tag == "Nfse" or root.tag == "CompNfse":
         return "NFSe"
     else:
         return "OTHER"
 
 if __name__ == '__main__':
-    #dir = "C:\\Users\\Conape03\\Downloads"
     dir = "C:\\Users\\Conape03\\Downloads"
     os.chdir(dir)
     files = os.listdir(os.getcwd())
     for file in files:
         if file.endswith(".xml"):
             if verificar_tipo_nota(file) == "NFe":
-                converter_nfe_pdf(file)
+                try:
+                    converter_nfe_pdf(file)
+                except Exception as e:
+                    print(e)
             elif verificar_tipo_nota(file) == "NFSe":
-                converter_nfse_pdf(file)
+                try:
+                    converter_nfe_pdf(file)
+                except Exception as e:
+                    print(e)
+            else:
+                print("Other")
