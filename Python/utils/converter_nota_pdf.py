@@ -64,7 +64,7 @@ if __name__ == '__main__':
                     print(e)
             elif verificar_tipo_nota(file) == "NFSe":
                 try:
-                    converter_nfe_pdf(file)
+                    converter_nfse_pdf(file)
                 except Exception as e:
                     print(e)
             else:
